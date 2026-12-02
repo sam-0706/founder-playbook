@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body><meta name="claude:viewport-fit-sides" content="cover">
+<title>Founder Playbook</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: field guide. Top tabs follow the order you build in; one reading column; tape-counter chips cite videos. */
+:root{--bg:#f3f6f5;--panel:#fff;--fg:#14221f;--mute:#566863;--line:#d3ddda;--accent:#00695c;--soft:#dcefeb;--warn:#8a4b00;--warnbg:#fff0dc;--d:"Bricolage Grotesque",system-ui,sans-serif;--t:Figtree,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1816;--panel:#16231f;--fg:#e4eeeb;--mute:#95aaa4;--line:#2a3b36;--accent:#5fd0bd;--soft:#1b3833;--warn:#ffc27a;--warnbg:#33260f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1816;--panel:#16231f;--fg:#e4eeeb;--mute:#95aaa4;--line:#2a3b36;--accent:#5fd0bd;--soft:#1b3833;--warn:#ffc27a;--warnbg:#33260f;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--t);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto;padding-block:20px 80px}
+h1,h2,h3,h4{font-family:var(--d);line-height:1.2;text-wrap:balance;margin:0}h1{font-size:2rem}h2{font-size:1.5rem}h3{font-size:1.1rem}h4{font-size:.95rem}
+p,ul,ol{margin:0}.col,section,article{display:flex;flex-direction:column;gap:14px;min-width:0}.col{gap:30px}p,li{max-width:68ch;overflow-wrap:anywhere}
+.mute,small{color:var(--mute);font-size:.875rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 28px;border-bottom:1px solid var(--line);padding-bottom:12px}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;max-width:100%}
+button{cursor:pointer}button[aria-current="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row input{flex:1 1 240px}
+.ref{font-size:.8rem;padding:0 7px;background:var(--soft);border:0;color:var(--accent);border-radius:4px;font-variant-numeric:tabular-nums}
+ol.steps{padding-left:1.4em;display:flex;flex-direction:column;gap:20px}ol.steps>li::marker{font:700 1.1rem var(--d);color:var(--accent)}
+.eg{color:var(--mute)}.warn{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:6px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details>div{padding-top:12px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:.85rem}
+.kv{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:4px 14px}.kv>b{font-weight:500;color:var(--mute);font-size:.88rem;overflow-wrap:anywhere}.kv>div{min-width:0;overflow-wrap:anywhere}
+.item{border-left:1px solid var(--line);padding-left:12px;margin-bottom:12px}
+.link{background:none;border:0;padding:0;text-align:left;color:var(--accent);font-weight:600}
+a{color:var(--accent)}
+@media(max-width:560px){.kv{grid-template-columns:minmax(0,1fr)}h1{font-size:1.6rem}}
+</style>
+<div class="wrap"><header><h1>Founder Playbook</h1><p class="mute" id="sub">Loading the founder interviews…</p></header>
+<nav id="nav" aria-label="Guide sections"></nav><main id="main" class="col"></main></div>
+<script>
+const $=s=>document.querySelector(s),E=(t,a,...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a||{}))x.startsWith('on')?e[x]=v:x==='class'?e.className=v:v!=null&&e.setAttribute(x,v);e.append(...k.flat(9).filter(x=>x!=null&&x!==''));return e};
+const nice=s=>String(s).replace(/^ch_/,'').replace(/_/g,' ').replace(/\b(seo|mrr|arr|ugc|cpm|roas|ltv|ai)\b/g,m=>m.toUpperCase()).replace(/^x twitter$/,'X / Twitter').replace(/tiktok/,'TikTok').replace(/youtube/,'YouTube').replace(/linkedin/,'LinkedIn').replace(/discord slack/,'Discord / Slack').replace(/^paid (.)/,(m,c)=>'Paid '+c.toUpperCase()).replace(/^./,c=>c.toUpperCase());
+let V=[],C={},chan='ch_tiktok',back='start',q={t:'',ty:'',ch:'',tool:''};
+const TABS=[['start','Start here'],['idea','1. Idea'],['build','2. Build & tech'],['money','3. Money'],['market','4. Marketing'],['playbooks','Playbooks'],['apps','All 204 videos']];
+const SETS={idea:['idea','copy','validate'],build:['build','stack'],money:['money'],market0:['users','free','paid']};
+const ref=n=>E('button',{class:'ref',title:(V.find(v=>v.n===n)||{}).title,'aria-label':'Open video '+n,onclick:()=>go('video-'+n)},'#'+n);
+const refs=a=>E('span',{class:'row'},a.map(ref));
+const go=h=>{if(location.hash==='#'+h)show();else location.hash=h};
+function chapter(k){const c=C[k];if(!c)return'';const dt=(t,n,...b)=>n?E('details',{},E('summary',{},t+' ('+n+')'),E('div',{class:'col',style:'gap:14px'},b)):'';
+return E('section',{id:'sec-'+k},E('h2',{},k.startsWith('ch_')?nice(k):c.title),E('small',{},'Drawn from '+c.videos.length+' videos. Tap a number to open its source.'),E('p',{},c.overview),
+k==='validate'||k==='free'?E('p',{class:'warn'},'Some founders tested demand with mock or fake demos. Tell people the product is not ready yet, and never take money for something you cannot deliver or refund.'):'',
+E('ol',{class:'steps'},c.steps.map(s=>E('li',{},E('article',{style:'gap:6px'},E('h3',{},s.title),E('p',{},s.how),E('p',{class:'eg'},'Example: '+s.example),refs(s.refs))))),
+dt('Patterns across founders',c.patterns.length,c.patterns.map(p=>E('article',{style:'gap:4px'},E('h4',{},p.claim),E('p',{},p.detail),refs(p.refs)))),
+dt('Numbers founders gave',c.numbers.length,c.numbers.map(p=>E('article',{style:'gap:2px'},E('h4',{},p.figure),E('p',{},p.context),refs(p.refs)))),
+dt('Mistakes to avoid',c.mistakes.length,c.mistakes.map(p=>E('article',{style:'gap:4px'},E('h4',{},p.mistake),E('p',{},'Instead: '+p.instead),refs(p.refs)))),
+dt('Words explained',c.jargon.length,c.jargon.map(p=>E('p',{},E('b',{},p.term),': '+p.meaning))))}
+function val(v){if(v===true)return'Yes';if(v===false)return'No';if(Array.isArray(v))return v.every(x=>typeof x!=='object')?E('ul',{style:'padding-left:1.1em'},v.map(x=>E('li',{},String(x)))):E('div',{},v.map(x=>E('div',{class:'item'},val(x))));if(v&&typeof v==='object')return E('div',{class:'kv'},Object.entries(v).filter(x=>x[1]!==undefined).flatMap(([k,x])=>[E('b',{},nice(k)),E('div',{},val(x))]));
+return typeof v==='string'&&/^[a-z]+(_[a-z0-9]+)+$/.test(v)?nice(v):String(v)}
+function mets(a){const u=m=>(m.unit==='usd'?'$':'')+Number(m.value).toLocaleString()+(m.value_high>m.value?'–'+Number(m.value_high).toLocaleString():'')+(m.unit==='percent'?'%':['usd','count'].includes(m.unit)?'':' '+nice(m.unit||''));
+return E('div',{class:'tbl'},E('table',{},E('tr',{},['What','Value','Period','About'].map(x=>E('th',{},x))),a.map(m=>E('tr',{},E('td',{},nice(m.metric)),E('td',{},(m.approximate?'~':'')+u(m)),E('td',{},[m.period&&nice(m.period),m.when].filter(Boolean).join(', ')),E('td',{},[m.scope,m.from_step&&m.from_step+' → '+(m.to_step||'')].filter(Boolean).join('; '))))))}
+function video(n){const v=V.find(x=>x.n===n);if(!v)return E('p',{},'That video is not in the guide.');const b=v.b,m=v.m,sec=(t,x,f)=>x&&(!Array.isArray(x)||x.length)&&(typeof x!=='object'||Object.keys(x).length)?E('details',{},E('summary',{},t+(Array.isArray(x)?' ('+x.length+')':'')),E('div',{},(f||val)(x))):'';
+const p=(t,x)=>x?E('section',{style:'gap:6px'},E('h3',{},t),E('p',{},x)):'';
+return E('section',{style:'gap:22px'},E('div',{},E('button',{onclick:()=>go(back)},'← Back')),E('h2',{},v.title),E('p',{class:'mute'},[v.app,nice(v.type),v.rev&&'highest stated: '+v.rev].filter(Boolean).join(' · ')),E('p',{},b.video.summary||''),E('a',{href:'https://www.youtube.com/watch?v='+v.id,target:'_blank',rel:'noopener'},'Watch on YouTube'),
+v.risks.length?E('div',{class:'warn'},E('b',{},'Do not copy without checking: '),v.risks.join(' ')):'',
+p('The idea',b.idea_explained),p('How it was validated',b.validation_explained),p('How it makes money',b.revenue_explained),p('How it was marketed',m.marketing_explained),
+E('div',{},sec('Marketing tactics',m.tactics),sec('Playbooks',m.playbooks),sec('Paid campaigns',m.paid_campaigns),sec('Marketing investment',m.investment),sec('Strategy',m.strategy),sec('Funnels',m.funnels),sec('Experiments',m.experiments),sec('Marketing that failed',m.failed_marketing),sec('Marketing numbers',m.metrics,mets),sec('Tech stack',b.tech_stack),sec('How it was built',b.build),sec('Idea details',b.idea),sec('Apps copied or used as inspiration',b.copied_or_inspired_by),sec('Validation details',b.validation),sec('Pricing and monetization',b.monetization),sec('Traction and revenue numbers',b.metrics,mets),sec('Growth timeline',b.growth_timeline),sec('Products',b.products),sec('Founder',b.founder),sec('Mistakes',b.mistakes),sec('Lessons',b.lessons)))}
+const sel=(id,lab,list,k,f)=>E('select',{id,'aria-label':lab,onchange:e=>{q[k]=e.target.value;f()}},E('option',{value:''},lab),list.map(x=>{const o=E('option',{value:x},nice(x));if(q[k]===x)o.selected=true;return o}));
+function count(f){const m={};V.forEach(v=>new Set(f(v)).forEach(x=>m[x]=(m[x]||0)+1));return m}
+function apps(){const body=E('tbody',{}),info=E('small',{}),ta=E('textarea',{hidden:'','aria-label':'CSV text',rows:6,style:'width:100%'});let rows=[];
+const draw=()=>{const s=q.t.toLowerCase();rows=V.filter(v=>(!q.ty||v.type===q.ty)&&(!q.ch||v.channels.includes(q.ch))&&(!q.tool||v.tools.includes(q.tool))&&(!s||v._s.includes(s)));info.textContent=rows.length+' of '+V.length+' videos';body.replaceChildren(...rows.map(v=>E('tr',{},E('td',{},String(v.n)),E('td',{},E('button',{class:'link',onclick:()=>go('video-'+v.n)},v.app||v.title),E('br'),E('small',{},v.what)),E('td',{},nice(v.type)),E('td',{},v.rev||'Not stated'),E('td',{},v.channels.map(nice).join(', ')))))};
+const copy=async()=>{const z=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};ta.value=[['Number','Title','App','What','Type','Highest stated revenue','Channels','Tools','URL'],...rows.map(v=>[v.n,v.title,v.app,v.what,v.type,v.rev,v.channels.join('; '),v.tools.join('; '),'https://www.youtube.com/watch?v='+v.id])].map(r=>r.map(z).join(',')).join('\n');try{await navigator.clipboard.writeText(ta.value);btn.textContent='Copied'}catch{ta.hidden=false;ta.select();btn.textContent='Select and copy below'}};
+const btn=E('button',{onclick:copy},'Copy these rows as CSV');const tc=count(v=>v.tools);
+const inp=E('input',{id:'q',type:'search',placeholder:'Search apps, tactics, tools, problems','aria-label':'Search',oninput:e=>{q.t=e.target.value;draw()}});inp.value=q.t;
+const r=E('section',{},E('h2',{},'All videos'),E('div',{class:'row'},inp,sel('fty','Any type',Object.keys(count(v=>[v.type])).sort(),'ty',draw),sel('fch','Any channel',Object.keys(count(v=>v.channels)).sort(),'ch',draw),sel('ftl','Any tool',Object.keys(tc).filter(k=>tc[k]>2).sort(),'tool',draw),btn),info,ta,E('div',{class:'tbl'},E('table',{},E('thead',{},E('tr',{},['#','App','Type','Highest stated revenue','Channels'].map(x=>E('th',{},x)))),body)));draw();return r}
+function playbooks(){const all=V.flatMap(v=>(v.m.playbooks||[]).map(p=>({v,p}))),box=E('div',{}),draw=s=>box.replaceChildren(...all.filter(x=>!s||JSON.stringify(x).toLowerCase().includes(s)).map(({v,p})=>E('details',{},E('summary',{},p.name+' · '+(v.app||v.title)),E('div',{},ref(v.n),val({...p,tactic_ids:undefined,steps:undefined}),E('ol',{},(p.steps||[]).map(s=>E('li',{},[s.action,s.details].filter(Boolean).join('. '))))))));draw('');
+return E('section',{},E('h2',{},all.length+' founder playbooks'),E('p',{},'Each is a separate process a founder described. Search by channel, goal or app.'),E('input',{id:'pq',type:'search','aria-label':'Search playbooks',placeholder:'Search playbooks',oninput:e=>draw(e.target.value.toLowerCase())}),box)}
+function market(){const keys=Object.keys(C).filter(k=>k.startsWith('ch_')).sort((a,b)=>C[b].videos.length-C[a].videos.length),box=E('div',{class:'col'}),bar=E('div',{class:'row'});const draw=()=>{box.replaceChildren(chapter(chan));bar.replaceChildren(...keys.map(k=>E('button',{'aria-current':String(k===chan),onclick:()=>{chan=k;draw()}},nice(k)+' '+C[k].videos.length)))};draw();
+return[E('section',{},E('h2',{},'Marketing by channel'),E('p',{},'The count is how many videos mention using it, which shows popularity rather than how well it works.'),bar),box,...SETS.market0.map(chapter)]}
+function start(){const tc=Object.entries(count(v=>v.tools)).sort((a,b)=>b[1]-a[1]).slice(0,12);
+return[E('section',{},E('h2',{},'From no idea to a paying app'),E('ol',{class:'steps'},[['idea','Pick an idea','Look for problems people already pay to solve, study the apps serving them, then test demand.'],['build','Build a small first version','See what founders built first, what they left out, and which tools they paid for.'],['money','Decide how it earns','Compare pricing, paywalls, trials and what founders changed.'],['market','Get users','Choose a channel and follow the steps, budgets and examples.'],['playbooks','Copy a full process','Browse each founder’s own playbook.']].map(([k,t,d])=>E('li',{},E('button',{class:'link',onclick:()=>go(k)},t),E('p',{},d))))),
+E('section',{},E('h2',{},'Tools founders named most'),E('p',{class:'mute'},'Number of videos naming each tool. Tap one to see who uses it.'),E('div',{class:'row'},tc.map(([t,n])=>E('button',{onclick:()=>{q={t:'',ty:'',ch:'',tool:t};go('apps')}},t+' '+n)))),
+chapter('mistakes'),
+E('section',{},E('h2',{},'How far to trust this'),E('ul',{style:'padding-left:1.2em'},['These are mostly success stories. Something many founders did may also have been done by many who failed.','Revenue and user figures are what founders said on camera. Nobody audited them.','Claude extracted the details and wrote the chapters. Items whose quote could not be found in the transcript were left out. A real quote can still be misread, so open the source before spending money.','Blank means the founder did not say. Ad spend and cost per user are often missing.','“Highest stated revenue” is the largest figure the founder gave. It may be one app, several apps, a past peak, or occasionally a goal.','Prices, tools and platform rules change. Check them today.'].map(x=>E('li',{},x))))]}
+function show(){const h=location.hash.slice(1)||'start',vm=h.match(/^video-(\d+)$/),t=TABS.some(x=>x[0]===h)?h:'start';if(!vm)back=t;$('#nav').replaceChildren(...TABS.map(([k,l])=>E('button',{'aria-current':String(!vm&&k===t),onclick:()=>go(k)},l)));
+const x=vm?video(+vm[1]):t==='start'?start():t==='market'?market():t==='apps'?apps():t==='playbooks'?playbooks():SETS[t].map(chapter);$('#main').replaceChildren(...[x].flat());scrollTo(0,0)}
+Promise.all(['videos.json','chapters.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()}))).then(([v,c])=>{V=v;V.forEach(x=>x._s=JSON.stringify(x).toLowerCase());c.forEach(x=>C[x.key]=x);$('#sub').textContent='How '+V.length+' Starter Story videos describe finding, building, pricing and marketing a product. Every step links to its source.';addEventListener('hashchange',show);show()}).catch(e=>{$('#sub').textContent='The guide data did not load. Reload the page to try again. ('+e.message+')'});
+</script>
